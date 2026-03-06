@@ -1,3 +1,4 @@
+import { CopilotClient, approveAll } from '@github/copilot-sdk';
 import { ResponseEntry } from '../types';
 import { getRandomResponse } from './response-sets';
 
@@ -7,32 +8,32 @@ Do NOT explain yourself. Do NOT ask follow-up questions.
 Vary your tone: sometimes positive, sometimes negative, sometimes mysterious.
 Examples: "The spirits whisper yes", "Darkness clouds that path", "Fate is undecided"`;
 
+let client: CopilotClient | null = null;
+
+async function getClient(): Promise<CopilotClient> {
+  if (!client) {
+    client = new CopilotClient();
+  }
+  return client;
+}
+
 export async function getAiResponse(question: string): Promise<ResponseEntry> {
   try {
-    const response = await fetch('http://localhost:1234/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'copilot',
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: question },
-        ],
-        max_tokens: 30,
-        temperature: 1.0,
-      }),
+    const copilot = await getClient();
+    const session = await copilot.createSession({
+      model: 'gpt-4.1',
+      systemMessage: { content: SYSTEM_PROMPT },
+      onPermissionRequest: approveAll,
     });
 
-    if (!response.ok) {
-      throw new Error(`AI request failed: ${response.status}`);
-    }
+    const response = await session.sendAndWait(
+      { prompt: question },
+      15000
+    );
 
-    const data: any = await response.json();
-    const answer: string = data.choices?.[0]?.message?.content?.trim() ?? '';
-
+    const answer = response?.data?.content?.trim() ?? '';
     if (!answer) throw new Error('Empty AI response');
 
-    // Simple heuristic to categorize
     const lower = answer.toLowerCase();
     const negWords = ['no', 'not', 'don\'t', 'never', 'doubt', 'dark', 'unlikely', 'won\'t'];
     const posWords = ['yes', 'certain', 'will', 'fortune', 'favor', 'bright', 'sure', 'definitely'];
@@ -45,5 +46,12 @@ export async function getAiResponse(question: string): Promise<ResponseEntry> {
   } catch (err) {
     console.warn('AI response failed, falling back to Classic set:', (err as Error).message);
     return getRandomResponse('classic')!;
+  }
+}
+
+export async function shutdownAi(): Promise<void> {
+  if (client) {
+    await client.stop();
+    client = null;
   }
 }
