@@ -1,0 +1,19 @@
+<div class="container">
+  <h1>🎱 Magic 8 Ball</h1>
+
+  <app-mode-picker
+    [sets]="sets"
+    [mode]="mode"
+    [selectedSet]="selectedSet"
+    (modeChange)="mode = $event"
+    (selectedSetChange)="selectedSet = $event"
+  />
+
+  <app-eight-ball [response]="response" [shaking]="shaking" />
+
+  <app-question-input (ask)="onAsk($event)" />
+
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+</div>

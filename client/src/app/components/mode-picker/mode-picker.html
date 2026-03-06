@@ -1,0 +1,23 @@
+<div class="picker">
+  <div class="toggle">
+    <button
+      [class.active]="mode === 'set'"
+      (click)="onModeChange('set')"
+    >📦 Response Set</button>
+    <button
+      [class.active]="mode === 'ai'"
+      (click)="onModeChange('ai')"
+    >🤖 AI Mode</button>
+  </div>
+
+  @if (mode === 'set') {
+    <select
+      [ngModel]="selectedSet"
+      (ngModelChange)="onSetChange($event)"
+    >
+      @for (s of sets; track s.name) {
+        <option [value]="s.name">{{ s.name }} — {{ s.description }}</option>
+      }
+    </select>
+  }
+</div>

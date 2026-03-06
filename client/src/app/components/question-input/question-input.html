@@ -1,0 +1,10 @@
+<form (ngSubmit)="onSubmit()" class="input-row">
+  <input
+    type="text"
+    [(ngModel)]="question"
+    name="question"
+    placeholder="Ask the Magic 8 Ball..."
+    autocomplete="off"
+  />
+  <button type="submit" [disabled]="!question.trim()">🎱 Shake</button>
+</form>

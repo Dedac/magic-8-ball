@@ -1,0 +1,17 @@
+<div class="ball" [class.shaking]="shaking">
+  <div class="ball-inner">
+    <div class="number">8</div>
+    <div class="window" [class.visible]="showAnswer">
+      <div class="triangle">
+        <span
+          class="answer"
+          [class.positive]="response?.category === 'positive'"
+          [class.neutral]="response?.category === 'neutral'"
+          [class.negative]="response?.category === 'negative'"
+        >
+          {{ response?.answer }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

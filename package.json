@@ -1,0 +1,16 @@
+{
+  "name": "magic-8-ball",
+  "version": "1.0.0",
+  "description": "Magic 8 Ball with configurable response sets and AI mode",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && ng serve --proxy-config proxy.conf.json",
+    "build": "cd server && npm run build && cd ../client && ng build",
+    "start": "cd server && npm start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
